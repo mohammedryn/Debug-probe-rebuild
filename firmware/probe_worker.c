@@ -61,6 +61,9 @@ void probe_worker(void)
                 reply.data[1] = 0;
             }
             reply.length = 2;
+        } else if (request.data[0] == 0x84) {
+            reply.data[0] = 0x84;
+            reply.length = probe_monitor_last(reply.data);
         } else {
             probe_monitor_stop();
             reply.length = dap_execute(&dap, request.data, request.length, reply.data);

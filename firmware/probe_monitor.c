@@ -72,3 +72,11 @@ size_t probe_monitor_status(uint8_t *reply)
         reply[i] = last_status[i];
     return sizeof last_status;
 }
+
+size_t probe_monitor_last(uint8_t *reply)
+{
+    if (monitor.have_sample)
+        return probe_encode_sample(&monitor.last, reply);
+    reply[1] = MAILBOX_UNAVAILABLE;
+    return 2;
+}
