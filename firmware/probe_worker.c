@@ -1,0 +1,39 @@
+#include "probe_pipe.h"
+#include "wire.h"
+
+static uint32_t worker_epoch;
+static uint32_t worker_id;
+
+static bool aborted(void)
+{
+    return worker_epoch != atomic_load(&probe_epoch) ||
+           worker_id == atomic_load(&probe_cancelled);
+}
+
+void probe_worker(void)
+{
+    struct dap dap;
+    wire_init(&dap);
+    dap.aborted = aborted;
+    for (;;) {
+        struct probe_packet request;
+        queue_remove_blocking(&probe_requests, &request);
+        uint32_t current = atomic_load(&probe_epoch);
+        if (worker_epoch != current) {
+            dap.enable(false);
+            dap.connected = false;
+            worker_epoch = current;
+        }
+        if (!request.length || request.epoch != current)
+            continue;
+
+        struct probe_packet reply = {.epoch = current, .id = request.id};
+        worker_id = request.id;
+        atomic_store(&probe_active, worker_id);
+        if (!aborted())
+            reply.length = dap_execute(&dap, request.data, request.length, reply.data);
+        atomic_store(&probe_active, 0);
+        if (reply.length && current == atomic_load(&probe_epoch))
+            queue_add_blocking(&probe_replies, &reply);
+    }
+}
