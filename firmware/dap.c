@@ -19,10 +19,27 @@ static size_t info(uint8_t id, uint8_t *r)
 
 size_t dap_execute(struct dap *dap, const uint8_t *q, size_t n, uint8_t r[DAP_PACKET_SIZE])
 {
-    (void)dap;
-    if (n && q[0] == 0) {
-        r[0] = 0;
+    if (!n) {
+        r[0] = 0xff;
+        return 1;
+    }
+    r[0] = q[0];
+    r[1] = 0;
+    if (q[0] == 0)
         return info(n >= 2 ? q[1] : 0, r);
+    if (q[0] == 2) {
+        if (n < 2 || q[1] > 1)
+            return 2;
+        dap->enable(true);
+        dap->connected = true;
+        dap->swd = (struct swd_config){.turnaround = 1};
+        r[1] = 1;
+        return 2;
+    }
+    if (q[0] == 3) {
+        dap->enable(false);
+        dap->connected = false;
+        return 2;
     }
     r[0] = 0xff;
     return 1;
