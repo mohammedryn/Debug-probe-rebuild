@@ -26,3 +26,17 @@ enum mailbox_state mailbox_decode(const uint32_t *slot, uint32_t before, uint32_
     *sample = s;
     return MAILBOX_VALID;
 }
+
+enum mailbox_state mailbox_read(mailbox_read_words read, void *context, uint32_t address,
+                                struct mailbox_sample *sample)
+{
+    uint32_t before, after, slot[ARGUS_MAILBOX_WORDS];
+    if (!read(context, address, &before, 1))
+        return MAILBOX_UNAVAILABLE;
+    if (!before || (before & 1))
+        return MAILBOX_INCOMPLETE;
+    if (!read(context, address, slot, ARGUS_MAILBOX_WORDS) ||
+        !read(context, address, &after, 1))
+        return MAILBOX_UNAVAILABLE;
+    return mailbox_decode(slot, before, after, sample);
+}

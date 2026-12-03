@@ -23,4 +23,7 @@ struct mailbox_sample {
 
 enum mailbox_state mailbox_decode(const uint32_t *, uint32_t, uint32_t, struct mailbox_sample *);
 
+typedef int (*mailbox_read_words)(void *, uint32_t, uint32_t *, unsigned);
+enum mailbox_state mailbox_read(mailbox_read_words, void *, uint32_t, struct mailbox_sample *);
+
 #endif
