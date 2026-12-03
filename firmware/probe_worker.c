@@ -35,6 +35,10 @@ void probe_worker(void)
             reply.data[0] = 0x80;
             reply.data[1] = 0xff;
             reply.length = request.length >= 2 ? probe_sample(&dap, request.data[1], reply.data) : 2;
+        } else if (request.data[0] == 0x81) {
+            reply.data[0] = 0x81;
+            reply.data[1] = 0xff;
+            reply.length = request.length >= 3 ? probe_crash(&dap, request.data[1], request.data[2], reply.data) : 2;
         } else {
             reply.length = dap_execute(&dap, request.data, request.length, reply.data);
         }
