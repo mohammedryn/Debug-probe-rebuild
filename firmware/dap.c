@@ -59,6 +59,9 @@ size_t dap_execute(struct dap *dap, const uint8_t *q, size_t n, uint8_t r[DAP_PA
     case 0x11:
         r[1] = n >= 5 && dap->clock(dap_get32(q + 1)) ? 0 : 0xff;
         return 2;
+    case 0x12:
+    case 0x1d:
+        return dap_sequence(dap, q, n, r);
     case 0x13:
         if (n >= 2) {
             dap->swd.turnaround = (q[1] & 3) + 1;

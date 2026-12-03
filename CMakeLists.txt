@@ -12,6 +12,8 @@ add_executable(argus
     firmware/dap.c
     firmware/dap_access.c
     firmware/dap_transfer.c
+    firmware/dap_shift.c
+    firmware/dap_sequence.c
     firmware/swd.c
 )
 target_compile_features(argus PRIVATE c_std_11)
