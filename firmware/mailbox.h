@@ -16,4 +16,11 @@ static inline enum mailbox_state mailbox_frame(const uint32_t *slot,
     return MAILBOX_VALID;
 }
 
+struct mailbox_sample {
+    uint32_t sequence, milestone, frequency;
+    uint64_t heartbeat, tick, boot_tick;
+};
+
+enum mailbox_state mailbox_decode(const uint32_t *, uint32_t, uint32_t, struct mailbox_sample *);
+
 #endif
