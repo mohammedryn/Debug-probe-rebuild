@@ -8,6 +8,10 @@ for path in tests/test_*.c; do
     test_name=${path##*/}
     test_name=${test_name%.c}
     case "$test_name" in
+        test_atomic) impl="firmware/dap_atomic.c firmware/dap_shape.c firmware/dap_shape_transfer.c firmware/dap_shape_sequence.c" ;;
+        test_dap_shape) impl="firmware/dap_shape.c" ;;
+        test_dap_shape_transfer) impl="firmware/dap_shape_transfer.c" ;;
+        test_dap_shape_sequence) impl="firmware/dap_shape_sequence.c firmware/dap_shape_transfer.c" ;;
         test_dap_transfer|test_dap_block) impl="firmware/dap_transfer.c" ;;
         test_dap_dispatch) impl="firmware/dap.c firmware/dap_sequence.c firmware/dap_shift.c firmware/dap_access.c firmware/swd.c" ;;
         test_dap_access|test_posted_burst) impl="firmware/dap_access.c" ;;

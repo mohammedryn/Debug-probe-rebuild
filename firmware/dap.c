@@ -7,7 +7,7 @@ static size_t info(uint8_t id, uint8_t *r)
     switch (id) {
     case 1: label = "ARGUS"; break;
     case 2: label = "ARGUS CMSIS-DAP"; break;
-    case 0xf0: r[1] = 1; r[2] = 1; return 3;
+    case 0xf0: r[1] = 1; r[2] = 0x11; return 3;
     case 4: label = "2.0.0"; break;
     case 0xfe: r[1] = 1; r[2] = DAP_PACKET_COUNT; return 3;
     case 0xff: r[1] = 2; r[2] = DAP_PACKET_SIZE; r[3] = 0; return 4;
