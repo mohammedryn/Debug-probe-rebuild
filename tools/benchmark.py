@@ -45,6 +45,8 @@ def main():
         result = {"revision": args.revision, "vid_pid": identity, "conditions": args.conditions}
         if args.ap is None:
             expected = probe.call((0, 0xfe))
+            if len(expected) != 3 or expected[:2] != b"\0\1" or not expected[2]:
+                raise OSError(f"Invalid packet credit response: {expected.hex()}")
             timings = run(probe, lambda: probe.call((0, 0xfe)), expected, args.count)
             result["workload"] = "usb_info"
         else:

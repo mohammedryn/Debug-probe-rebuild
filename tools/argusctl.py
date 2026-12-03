@@ -52,13 +52,19 @@ def main():
         else:
             args.log.parent.mkdir(parents=True, exist_ok=True)
             with args.log.open("a", encoding="utf-8") as out:
-                print(json.dumps(campaign(probe, args, out)))
+                summary = campaign(probe, args, out)
+                print(json.dumps(summary))
+                if summary["matched"] != summary["cycles"]:
+                    return 1
+                if summary["recovery_attempts"] != summary["recovery_successes"]:
+                    return 1
+        return 0
     finally:
         probe.close()
 
 
 if __name__ == "__main__":
     try:
-        main()
+        raise SystemExit(main())
     except (OSError, ValueError, SubprocessError) as error:
         sys.exit(str(error))

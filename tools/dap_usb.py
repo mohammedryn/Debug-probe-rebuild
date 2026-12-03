@@ -56,7 +56,11 @@ class DapUsb:
         reply = self.call(packet)
         if len(reply) < 3 or reply[1:3] != b"\x01\x01":
             raise OSError(f"DP register 0x{operation:x} failed: {reply.hex()}")
-        return struct.unpack_from("<I", reply, 3)[0] if operation & 2 else None
+        if operation & 2:
+            if len(reply) != 7:
+                raise OSError(f"Truncated DP register value: {reply.hex()}")
+            return struct.unpack_from("<I", reply, 3)[0]
+        return None
 
     def connect(self, hz):
         self.expect((2, 1), 1)
