@@ -37,3 +37,25 @@ def atomic(probe):
         actual = bytes(probe.dev.read(probe.endpoint_in, 64, timeout=1500))
         if actual != expected:
             raise OSError(f"Atomic reply out of order: {actual.hex()}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--batches", type=int, default=100)
+    parser.add_argument("--atomic", action="store_true")
+    args = parser.parse_args()
+    if args.batches < 1:
+        parser.error("batches must be positive")
+    probe = DapUsb()
+    try:
+        pipeline(probe, args.batches)
+        print(f"PASS: {args.batches * 4} USB replies in the order requested")
+        if args.atomic:
+            atomic(probe)
+            print("PASS: staggered batch waited for its terminator and replied in order")
+    finally:
+        probe.close()
+
+
+if __name__ == "__main__":
+    main()
