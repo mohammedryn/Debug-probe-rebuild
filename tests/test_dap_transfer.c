@@ -6,6 +6,12 @@ uint8_t dap_access(struct dap *d, uint8_t op, uint32_t *word)
     *word = 0x12345678;
     return SWD_OK;
 }
+uint8_t dap_posted_burst(struct dap *d, uint8_t op, uint32_t *words, unsigned n, unsigned *done)
+{
+    (void)d; (void)op; (void)words; (void)n; (void)done;
+    assert(0);
+    return SWD_ERROR;
+}
 int main(void)
 {
     struct dap d = {.connected = true};
