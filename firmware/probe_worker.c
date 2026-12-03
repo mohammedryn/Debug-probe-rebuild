@@ -1,4 +1,5 @@
 #include "probe_pipe.h"
+#include "probe_power.h"
 #include "wire.h"
 #include "dap_shape.h"
 #include "memap.h"
@@ -100,6 +101,15 @@ void probe_worker(void)
         } else if (request.data[0] == 0x84) {
             reply.data[0] = 0x84;
             reply.length = probe_monitor_last(reply.data);
+        } else if (request.data[0] == 0x85) {
+            reply.data[0] = 0x85;
+            reply.data[1] = 0xff;
+            if (request.length == 3) {
+                uint16_t ms = request.data[1] | (uint16_t)request.data[2] << 8;
+                if (probe_power_cycle(&dap, ms))
+                    reply.data[1] = 0;
+            }
+            reply.length = 2;
         } else {
             probe_monitor_stop();
             reply.length = dap_execute(&dap, request.data, request.length, reply.data);
