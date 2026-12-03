@@ -32,3 +32,35 @@ static uint16_t open(uint8_t port, const tusb_desc_interface_t *interface, uint1
     opened = true;
     return used;
 }
+
+static bool completed(uint8_t port, uint8_t ep, xfer_result_t result, uint32_t length)
+{
+    (void)port;
+    if (ep == ARGUS_EP_IN) {
+        in_busy = false;
+        if (outstanding)
+            --outstanding;
+        return result == XFER_RESULT_SUCCESS;
+    }
+    if (ep != ARGUS_EP_OUT)
+        return false;
+
+    out_busy = false;
+    if (result != XFER_RESULT_SUCCESS || !length || length > sizeof(ingress))
+        return result == XFER_RESULT_SUCCESS;
+    if (ingress[0] == 7) {
+        probe_pipe_abort();
+        return true;
+    }
+
+    struct probe_packet request = {
+        .epoch = atomic_load(&probe_epoch), .id = ++next_id, .length = length
+    };
+    if (!request.id)
+        request.id = ++next_id;
+    memcpy(request.data, ingress, length);
+    if (!queue_try_add(&probe_requests, &request))
+        return false;
+    ++outstanding;
+    return true;
+}
