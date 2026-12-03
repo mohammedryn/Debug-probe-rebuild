@@ -5,12 +5,14 @@ if(NOT DEFINED PICO_SDK_PATH)
 endif()
 include("${PICO_SDK_PATH}/external/pico_sdk_import.cmake")
 project(argus LANGUAGES C CXX ASM)
+option(ARGUS_ENABLE_POWER_GATE "Enable a separately wired active-low GP6 power control input" OFF)
 pico_sdk_init()
 
 add_executable(argus
     firmware/main.c
     firmware/probe_pipe.c
     firmware/probe_worker.c
+    firmware/probe_power.c
     firmware/probe_sample.c
     firmware/probe_crash.c
     firmware/probe_monitor.c
@@ -36,6 +38,7 @@ add_executable(argus
     firmware/wire_pins.c
 )
 target_compile_features(argus PRIVATE c_std_11)
+target_compile_definitions(argus PRIVATE ARGUS_ENABLE_POWER_GATE=$<BOOL:${ARGUS_ENABLE_POWER_GATE}>)
 target_include_directories(argus PRIVATE firmware)
 target_link_libraries(argus PRIVATE pico_stdlib hardware_pio pico_multicore tinyusb_device)
 set_target_properties(argus PROPERTIES LINKER_LANGUAGE C)
