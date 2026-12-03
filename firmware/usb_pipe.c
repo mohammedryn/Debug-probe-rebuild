@@ -64,3 +64,34 @@ static bool completed(uint8_t port, uint8_t ep, xfer_result_t result, uint32_t l
     ++outstanding;
     return true;
 }
+
+static void init(void) {}
+static const usbd_class_driver_t driver = {
+    .name = "ARGUS DAP", .init = init, .reset = reset, .open = open, .xfer_cb = completed
+};
+
+const usbd_class_driver_t *usbd_app_driver_get_cb(uint8_t *count)
+{
+    *count = 1;
+    return &driver;
+}
+
+void usb_poll(void)
+{
+    static bool buffered;
+    uint32_t epoch = atomic_load(&probe_epoch);
+    if (in_busy)
+        goto arm_out;
+    if (buffered && outgoing.epoch != epoch)
+        buffered = false;
+    while (!buffered && queue_try_remove(&probe_replies, &outgoing))
+        buffered = outgoing.epoch == epoch;
+    if (opened && tud_ready() && buffered &&
+        usbd_edpt_xfer(0, ARGUS_EP_IN, outgoing.data, outgoing.length)) {
+        in_busy = true;
+        buffered = false;
+    }
+arm_out:
+    if (opened && tud_ready() && !out_busy && outstanding < PROBE_SLOTS)
+        out_busy = usbd_edpt_xfer(0, ARGUS_EP_OUT, ingress, sizeof(ingress));
+}
