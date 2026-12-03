@@ -12,7 +12,7 @@ for path in tests/test_*.c; do
         test_dap_shape) impl="firmware/dap_shape.c" ;;
         test_dap_shape_transfer) impl="firmware/dap_shape_transfer.c" ;;
         test_dap_shape_sequence) impl="firmware/dap_shape_sequence.c firmware/dap_shape_transfer.c" ;;
-        test_dap_transfer|test_dap_block) impl="firmware/dap_transfer.c" ;;
+        test_dap_transfer|test_dap_block|test_dap_write_complete) impl="firmware/dap_transfer.c" ;;
         test_dap_dispatch) impl="firmware/dap.c firmware/dap_sequence.c firmware/dap_shift.c firmware/dap_access.c firmware/swd.c" ;;
         test_dap_access|test_posted_burst) impl="firmware/dap_access.c" ;;
         test_probe_sample) impl="firmware/probe_sample.c firmware/mailbox.c" ;;

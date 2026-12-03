@@ -3,6 +3,7 @@ size_t dap_transfer(struct dap *d, const uint8_t *q, size_t n, uint8_t *r, bool 
 {
     size_t in = block ? 5 : 3, out = block ? 4 : 3;
     unsigned done = 0;
+    bool write_pending = false;
     uint8_t status = SWD_ERROR;
     if (d->connected && n >= in && q[1] == 0) {
         unsigned requested = block ? q[2] | (unsigned)q[3] << 8 : q[2];
@@ -32,6 +33,7 @@ size_t dap_transfer(struct dap *d, const uint8_t *q, size_t n, uint8_t *r, bool 
             status = dap_access(d, op, &word);
             if (status != SWD_OK)
                 break;
+            write_pending = !read;
             if (read) {
                 dap_put32(r + out, word);
                 out += 4;
@@ -39,6 +41,10 @@ size_t dap_transfer(struct dap *d, const uint8_t *q, size_t n, uint8_t *r, bool 
                 in += 4;
             }
         }
+    }
+    if (status == SWD_OK && write_pending) {
+        uint32_t discarded = 0;
+        status = dap_access(d, 0x0e, &discarded);
     }
 response:
     r[1] = done;
