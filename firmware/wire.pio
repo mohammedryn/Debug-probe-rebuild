@@ -1,0 +1,25 @@
+.program argus_wire
+.side_set 1
+
+.wrap_target
+public command:
+    pull block      side 0
+    out x, 5        side 0
+    out pindirs, 1  side 0
+    out pc, 5       side 0
+
+public transmit:
+    pull block      side 0
+tx_bit:
+    out pins, 1     side 0 [1]
+    jmp x-- tx_bit  side 1 [1]
+    push block      side 0
+    jmp command     side 0
+
+public receive:
+rx_bit:
+    nop             side 0 [1]
+    in pins, 1      side 1
+    jmp x-- rx_bit  side 1
+    push block      side 0
+.wrap
