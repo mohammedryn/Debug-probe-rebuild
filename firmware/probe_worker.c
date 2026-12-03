@@ -4,6 +4,7 @@
 #include "dap_shape.h"
 #include "memap.h"
 #include "pico/time.h"
+#include "hardware/sync.h"
 
 static uint32_t worker_epoch;
 static uint32_t worker_id;
@@ -56,6 +57,7 @@ void probe_worker(void)
             probe_monitor_stop();
             queued = 0;
             atomic_store(&probe_ready_epoch, worker_epoch);
+            __sev();
         }
         if (!request.length || request.epoch != current)
             continue;
