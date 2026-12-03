@@ -56,6 +56,19 @@ size_t dap_execute(struct dap *dap, const uint8_t *q, size_t n, uint8_t r[DAP_PA
     case 5:
     case 6:
         return dap_transfer(dap, q, n, r, q[0] == 6);
+    case 8: {
+        uint32_t word = n >= 6 ? dap_get32(q + 2) : 0;
+        r[1] = n >= 6 && q[1] == 0 && dap->connected && dap_access(dap, 0, &word) == SWD_OK ? 0 : 0xff;
+        return 2;
+    }
+    case 9:
+        if (n >= 3 && dap->delay)
+            dap->delay(q[1] | (uint32_t)q[2] << 8);
+        r[1] = n >= 3 ? 0 : 0xff;
+        return 2;
+    case 0x0a:
+        r[2] = 0; // No device-specific reset sequence.
+        return 3;
     case 0x10:
         r[1] = n >= 7 && dap->pins ? dap->pins(q[1], q[2], dap_get32(q + 3)) : 0xff;
         return 2;

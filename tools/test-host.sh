@@ -9,7 +9,7 @@ for path in tests/test_*.c; do
     test_name=${test_name%.c}
     case "$test_name" in
         test_dap_transfer|test_dap_block) impl="firmware/dap_transfer.c" ;;
-        test_dap_dispatch) impl="firmware/dap.c firmware/dap_sequence.c firmware/dap_shift.c" ;;
+        test_dap_dispatch) impl="firmware/dap.c firmware/dap_sequence.c firmware/dap_shift.c firmware/dap_access.c firmware/swd.c" ;;
         test_dap_access|test_posted_burst) impl="firmware/dap_access.c" ;;
         test_probe_sample) impl="firmware/probe_sample.c firmware/mailbox.c" ;;
         test_dap|test_dap_*) impl=$sources ;;
