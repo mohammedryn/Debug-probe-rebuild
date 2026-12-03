@@ -56,6 +56,8 @@ def main():
                 print(json.dumps(summary))
                 if summary["matched"] != summary["cycles"]:
                     return 1
+                if args.expect == "healthy" and args.cycles > 1 and summary["distinct_boot_identities"] != args.cycles:
+                    return 1
                 if summary["recovery_attempts"] != summary["recovery_successes"]:
                     return 1
         return 0

@@ -47,11 +47,18 @@ def campaign(probe, args, out):
             outcome = recover(out, {**context, **result}, cycle,
                               lambda: observe(probe, args, out, context, "healthy"))
             recovery.append(outcome["recovered"])
+    return summarize(results, args.expect, recovery)
+
+
+def summarize(results, expected, recovery):
     timings = [r["elapsed_us"] for r in results if "elapsed_us" in r and not r.get("deadline_expired")]
     outcomes = Counter(r["result"] for r in results)
-    summary = {"cycles": len(results), "expected": args.expect, "matched": outcomes[args.expect],
+    ticks = [r.get("capture", {}).get("boot_tick", r.get("snapshot", {}).get("boot_tick")) for r in results]
+    distinct = len({tick for tick in ticks if tick is not None})
+    summary = {"cycles": len(results), "expected": expected, "matched": outcomes[expected],
+               "distinct_boot_identities": distinct,
                "outcomes": dict(outcomes), "classification_latency": latency_stats(timings),
                "recovery_attempts": len(recovery), "recovery_successes": sum(recovery)}
-    if args.expect == "healthy" and args.cycles > 1 and outcomes["healthy"] == len(results):
+    if expected == "healthy" and len(results) > 1 and outcomes["healthy"] == distinct == len(results):
         summary["zero_failures_independent_95pct_upper_bound"] = 1 - 0.05 ** (1 / len(results))
     return summary
