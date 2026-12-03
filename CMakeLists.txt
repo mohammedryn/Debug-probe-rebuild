@@ -13,6 +13,8 @@ add_executable(argus
     firmware/probe_worker.c
     firmware/probe_sample.c
     firmware/probe_crash.c
+    firmware/probe_monitor.c
+    firmware/triage.c
     firmware/crash.c
     firmware/memap.c
     firmware/memap_type.c

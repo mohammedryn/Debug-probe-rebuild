@@ -24,6 +24,7 @@ void probe_worker(void)
             dap.enable(false);
             dap.connected = false;
             worker_epoch = current;
+            probe_monitor_reset();
         }
         if (!request.length || request.epoch != current)
             continue;
@@ -39,6 +40,15 @@ void probe_worker(void)
             reply.data[0] = 0x81;
             reply.data[1] = 0xff;
             reply.length = request.length >= 3 ? probe_crash(&dap, request.data[1], request.data[2], reply.data) : 2;
+        } else if (request.data[0] == 0x82) {
+            reply.data[0] = 0x82;
+            reply.data[1] = 0xff;
+            reply.length = request.length >= 2 ? probe_monitor(&dap, request.data[1], reply.data) : 2;
+        } else if (request.data[0] == 0x83) {
+            probe_monitor_reset();
+            reply.data[0] = 0x83;
+            reply.data[1] = 0;
+            reply.length = 2;
         } else {
             reply.length = dap_execute(&dap, request.data, request.length, reply.data);
         }
