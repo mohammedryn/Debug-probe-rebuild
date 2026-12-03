@@ -18,7 +18,7 @@ def append_event(out, event):
     os.fsync(out.fileno())
 
 
-def watch(probe, ap, timeout, out, context):
+def watch(probe, ap, timeout, out, context, expected="healthy"):
     from time import monotonic, sleep
     from .capture import capture_crash
 
@@ -37,7 +37,7 @@ def watch(probe, ap, timeout, out, context):
         if result not in events:
             append_event(out, {**context, **event})
             events.add(result)
-        if result in {"healthy", "exception", "stalled", "marker_missing"}:
+        if result in {"exception", "stalled", "marker_missing"} or result == expected == "healthy":
             return event
         sleep(0.15)
     return {**event, "deadline_expired": True}
