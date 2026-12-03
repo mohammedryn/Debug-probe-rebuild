@@ -11,4 +11,5 @@ struct memap {
 bool memap_system_type(uint32_t idr);
 int memap_read(void *, uint32_t address, uint32_t *, unsigned words);
 
+size_t probe_sample(struct dap *, uint8_t ap, uint8_t *reply);
 #endif
