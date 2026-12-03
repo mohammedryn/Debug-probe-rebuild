@@ -56,6 +56,9 @@ size_t dap_execute(struct dap *dap, const uint8_t *q, size_t n, uint8_t r[DAP_PA
     case 5:
     case 6:
         return dap_transfer(dap, q, n, r, q[0] == 6);
+    case 0x10:
+        r[1] = n >= 7 && dap->pins ? dap->pins(q[1], q[2], dap_get32(q + 3)) : 0xff;
+        return 2;
     case 0x11:
         r[1] = n >= 5 && dap->clock(dap_get32(q + 1)) ? 0 : 0xff;
         return 2;
