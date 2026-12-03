@@ -20,3 +20,23 @@ uint8_t dap_access(struct dap *d, uint8_t op, uint32_t *word)
         return transaction(d, 0x0e, word);
     return status;
 }
+
+uint8_t dap_posted_burst(struct dap *d, uint8_t op, uint32_t *words, unsigned count,
+                         unsigned *done)
+{
+    *done = 0;
+    if (!count)
+        return SWD_OK;
+    if ((op & 3) != 3)
+        return SWD_ERROR;
+
+    uint32_t discarded;
+    uint8_t status = transaction(d, op, &discarded);
+    while (status == SWD_OK && *done < count) {
+        uint8_t next = *done + 1 == count ? 0x0e : op;
+        status = transaction(d, next, &words[*done]);
+        if (status == SWD_OK)
+            ++*done;
+    }
+    return status;
+}

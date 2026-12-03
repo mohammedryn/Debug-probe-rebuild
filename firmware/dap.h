@@ -20,6 +20,7 @@ struct dap {
 
 size_t dap_execute(struct dap *, const uint8_t *, size_t, uint8_t[DAP_PACKET_SIZE]);
 uint8_t dap_access(struct dap *, uint8_t, uint32_t *);
+uint8_t dap_posted_burst(struct dap *, uint8_t, uint32_t *, unsigned, unsigned *);
 bool dap_shift(const struct swd_wire *, uint8_t *, unsigned, bool);
 size_t dap_sequence(struct dap *, const uint8_t *, size_t, uint8_t *);
 size_t dap_transfer(struct dap *, const uint8_t *, size_t, uint8_t *, bool block);
