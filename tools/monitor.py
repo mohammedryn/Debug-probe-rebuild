@@ -16,3 +16,28 @@ def append_event(out, event):
     out.write(json.dumps(event) + "\n")
     out.flush()
     os.fsync(out.fileno())
+
+
+def watch(probe, ap, timeout, out, context):
+    from time import monotonic, sleep
+    from .capture import capture_crash
+
+    probe.expect((0x83, ap))
+    deadline = monotonic() + timeout
+    events = set()
+    event = {"result": "unavailable"}
+    while monotonic() < deadline:
+        event = decode_triage(probe.call((0x82,)))
+        result = event["result"]
+        if result == "exception":
+            try:
+                event["capture"] = capture_crash(probe, ap)
+            except OSError as error:
+                event["capture_error"] = str(error)
+        if result not in events:
+            append_event(out, {**context, **event})
+            events.add(result)
+        if result in {"healthy", "exception", "stalled", "marker_missing"}:
+            return event
+        sleep(0.15)
+    return {**event, "deadline_expired": True}
