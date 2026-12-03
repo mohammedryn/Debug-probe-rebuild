@@ -4,29 +4,42 @@ import time
 
 
 class DapUsb:
-    def __init__(self):
+    def __init__(self, vid=0xcafe, pid=0x4010):
         import usb.core
         import usb.util
 
-        matches = list(usb.core.find(find_all=True, idVendor=0xcafe, idProduct=0x4010))
+        matches = list(usb.core.find(find_all=True, idVendor=vid, idProduct=pid))
         if len(matches) != 1:
-            raise OSError(f"Expected one ARGUS probe, found {len(matches)}")
+            raise OSError(f"Expected one {vid:04x}:{pid:04x} probe, found {len(matches)}")
         self.dev = matches[0]
         self.util = usb.util
         config = self.dev.get_active_configuration()
-        interface = config[(0, 0)]
-        if usb.util.get_string(self.dev, interface.iInterface) != "ARGUS CMSIS-DAP":
-            raise OSError("The device does not identify its bulk interface as ARGUS CMSIS-DAP")
-        self.util.claim_interface(self.dev, 0)
+        candidates = [
+            interface for interface in config if interface.bInterfaceClass == 0xff
+            and "CMSIS-DAP" in (self.util.get_string(self.dev, interface.iInterface) or "")
+        ]
+        if len(candidates) != 1:
+            raise OSError("Expected one named CMSIS-DAP bulk interface")
+        interface = candidates[0]
+        for endpoint in interface:
+            if self.util.endpoint_type(endpoint.bmAttributes) != self.util.ENDPOINT_TYPE_BULK:
+                continue
+            if endpoint.bEndpointAddress & 0x80:
+                self.endpoint_in = endpoint.bEndpointAddress
+            else:
+                self.endpoint_out = endpoint.bEndpointAddress
+        if not hasattr(self, "endpoint_in") or not hasattr(self, "endpoint_out"):
+            raise OSError("CMSIS-DAP interface does not expose both bulk endpoints")
+        self.util.claim_interface(self.dev, interface.bInterfaceNumber)
 
     def close(self):
         self.util.dispose_resources(self.dev)
 
     def call(self, packet, timeout=1500):
-        written = self.dev.write(0x01, bytes(packet), timeout=timeout)
+        written = self.dev.write(self.endpoint_out, bytes(packet), timeout=timeout)
         if written != len(packet):
             raise OSError("Short USB command write")
-        reply = bytes(self.dev.read(0x81, 64, timeout=timeout))
+        reply = bytes(self.dev.read(self.endpoint_in, 64, timeout=timeout))
         if not reply or reply[0] != packet[0]:
             raise OSError(f"Mismatched reply for command 0x{packet[0]:02x}")
         return reply
