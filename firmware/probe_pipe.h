@@ -4,6 +4,7 @@
 #include "dap.h"
 #include "usb_credit.h"
 #include "pico/util/queue.h"
+#include "pico/critical_section.h"
 #include <stdatomic.h>
 
 
@@ -14,6 +15,7 @@ struct probe_packet {
     uint8_t data[DAP_PACKET_SIZE];
 };
 
+extern critical_section_t probe_session_lock;
 extern queue_t probe_requests;
 extern queue_t probe_replies;
 extern _Atomic uint32_t probe_epoch;

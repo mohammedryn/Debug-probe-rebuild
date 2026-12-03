@@ -107,7 +107,7 @@ void probe_worker(void)
             reply.data[1] = 0xff;
             if (request.length == 3) {
                 uint16_t ms = request.data[1] | (uint16_t)request.data[2] << 8;
-                if (probe_power_cycle(&dap, ms))
+                if (probe_power_cycle(&dap, current, ms))
                     reply.data[1] = 0;
             }
             reply.length = 2;

@@ -3,6 +3,6 @@
 #include "dap.h"
 
 enum { ARGUS_POWER_OFF_PIN = 6 };
-bool probe_power_cycle(struct dap *, uint16_t off_ms);
+bool probe_power_cycle(struct dap *, uint32_t epoch, uint16_t off_ms);
 
 #endif
