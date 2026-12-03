@@ -2,7 +2,7 @@
 #define ARGUS_USB_CREDIT_H
 #include "dap.h"
 
-enum { PROBE_SLOTS = DAP_PACKET_COUNT + 1 };
+enum { PROBE_SLOTS = DAP_PACKET_COUNT + 2 };
 
 static inline bool usb_can_arm(uint32_t epoch, uint32_t ready, unsigned queued,
                                unsigned outstanding)
