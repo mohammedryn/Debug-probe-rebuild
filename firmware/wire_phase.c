@@ -54,8 +54,22 @@ static void recover(void *unused)
     wire_enable(true);
 }
 
+static bool read_data(void *unused, uint32_t *word, uint32_t *parity)
+{
+    (void)unused;
+    absolute_time_t deadline = make_timeout_time_ms(40);
+    pio_sm_put(pio0, 0, wire_command(32, false, program_offset + argus_wire_offset_receive_data));
+    while (pio_sm_get_rx_fifo_level(pio0, 0) < 2)
+        if (time_reached(deadline))
+            return false;
+    *word = pio_sm_get(pio0, 0);
+    *parity = pio_sm_get(pio0, 0) >> 31;
+    return true;
+}
+
 struct swd_wire wire_phases(unsigned offset)
 {
     program_offset = offset;
-    return (struct swd_wire){.write = write, .read = read, .release = release, .recover = recover};
+    return (struct swd_wire){.write = write, .read = read, .release = release, .recover = recover,
+                             .read_data = read_data};
 }

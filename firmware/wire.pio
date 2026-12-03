@@ -23,3 +23,13 @@ rx_bit:
     jmp x-- rx_bit  side 1
     push block      side 0
 .wrap
+
+public receive_data:
+data_bit:
+    nop              side 0 [1]
+    in pins, 1       side 1
+    jmp x-- data_bit side 1
+    push block       side 0 [1]
+    in pins, 1       side 1 [1]
+    push block       side 0
+    jmp command      side 0
