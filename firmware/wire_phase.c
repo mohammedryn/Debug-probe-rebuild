@@ -8,6 +8,7 @@ static unsigned program_offset;
 
 static bool shift(bool input, bool drive, unsigned bits, uint32_t *word)
 {
+    wire_clear_pin_overrides();
     absolute_time_t deadline = make_timeout_time_ms(40);
     unsigned entry = input ? argus_wire_offset_receive : argus_wire_offset_transmit;
     pio_sm_put(pio0, 0, wire_command(bits, drive, program_offset + entry));
@@ -57,6 +58,7 @@ static void recover(void *unused)
 static bool read_data(void *unused, uint32_t *word, uint32_t *parity)
 {
     (void)unused;
+    wire_clear_pin_overrides();
     absolute_time_t deadline = make_timeout_time_ms(40);
     pio_sm_put(pio0, 0, wire_command(32, false, program_offset + argus_wire_offset_receive_data));
     while (pio_sm_get_rx_fifo_level(pio0, 0) < 2)

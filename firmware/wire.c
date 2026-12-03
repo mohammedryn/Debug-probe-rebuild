@@ -20,6 +20,7 @@ bool wire_clock(uint32_t hz)
 
 void wire_enable(bool enabled)
 {
+    wire_clear_pin_overrides();
     pio_sm_set_enabled(pio0, 0, false);
     if (!enabled) {
         gpio_init(ARGUS_SWCLK);
