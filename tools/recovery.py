@@ -11,6 +11,10 @@ def recover(out, failure, cycle, verify):
     append_event(out, {**failure, "phase": "before_recovery"})
     cycle()
     verified = verify()
-    outcome = {"recovered": verified["result"] == "healthy", "after_boot": verified}
+    before = failure.get("capture", {}).get("boot_tick", failure.get("snapshot", {}).get("boot_tick"))
+    after = verified.get("snapshot", {}).get("boot_tick")
+    fresh = before != after if before is not None and after is not None else None
+    outcome = {"recovered": verified["result"] == "healthy" and fresh is True,
+               "fresh_boot": fresh, "after_boot": verified}
     append_event(out, {**outcome, "phase": "after_recovery"})
     return outcome
