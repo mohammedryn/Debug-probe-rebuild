@@ -1,5 +1,6 @@
 #include "probe_pipe.h"
 #include "wire.h"
+#include "memap.h"
 
 static uint32_t worker_epoch;
 static uint32_t worker_id;
@@ -30,7 +31,13 @@ void probe_worker(void)
         struct probe_packet reply = {.epoch = current, .id = request.id};
         worker_id = request.id;
         atomic_store(&probe_active, worker_id);
-        reply.length = dap_execute(&dap, request.data, request.length, reply.data);
+        if (request.data[0] == 0x80) {
+            reply.data[0] = 0x80;
+            reply.data[1] = 0xff;
+            reply.length = request.length >= 2 ? probe_sample(&dap, request.data[1], reply.data) : 2;
+        } else {
+            reply.length = dap_execute(&dap, request.data, request.length, reply.data);
+        }
         atomic_store(&probe_active, 0);
         if (reply.length && current == atomic_load(&probe_epoch))
             queue_add_blocking(&probe_replies, &reply);

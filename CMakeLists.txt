@@ -11,6 +11,10 @@ add_executable(argus
     firmware/main.c
     firmware/probe_pipe.c
     firmware/probe_worker.c
+    firmware/probe_sample.c
+    firmware/memap.c
+    firmware/memap_type.c
+    firmware/mailbox.c
     firmware/usb_descriptor.c
     firmware/usb_pipe.c
     firmware/dap.c
