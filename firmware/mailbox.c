@@ -33,7 +33,9 @@ enum mailbox_state mailbox_read(mailbox_read_words read, void *context, uint32_t
     uint32_t before, after, slot[ARGUS_MAILBOX_WORDS];
     if (!read(context, address, &before, 1))
         return MAILBOX_UNAVAILABLE;
-    if (!before || (before & 1))
+    if (!before)
+        return MAILBOX_UNPUBLISHED;
+    if (before & 1)
         return MAILBOX_INCOMPLETE;
     if (!read(context, address, slot, ARGUS_MAILBOX_WORDS) ||
         !read(context, address, &after, 1))

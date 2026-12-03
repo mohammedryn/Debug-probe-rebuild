@@ -9,7 +9,7 @@ enum boot_result triage_update(struct triage *t, uint64_t elapsed, enum mailbox_
         return BOOT_UNAVAILABLE;
     if (state == MAILBOX_INCOMPLETE)
         return BOOT_INCOMPLETE;
-    if (state == MAILBOX_UNRECOGNIZED)
+    if (state == MAILBOX_UNRECOGNIZED || state == MAILBOX_UNPUBLISHED)
         return !t->have_sample && elapsed >= t->boot_timeout_us ? BOOT_MARKER_MISSING : BOOT_PENDING;
     if (!t->have_sample || s->boot_tick != t->last.boot_tick) {
         t->last = *s;

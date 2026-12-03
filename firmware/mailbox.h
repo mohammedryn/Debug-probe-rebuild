@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 enum { ARGUS_MAILBOX_WORDS = 16, ARGUS_MAILBOX_BASE = 0x00100000 };
-enum mailbox_state { MAILBOX_VALID, MAILBOX_INCOMPLETE, MAILBOX_UNRECOGNIZED, MAILBOX_UNAVAILABLE };
+enum mailbox_state { MAILBOX_VALID, MAILBOX_INCOMPLETE, MAILBOX_UNRECOGNIZED, MAILBOX_UNAVAILABLE, MAILBOX_UNPUBLISHED };
 
 static inline enum mailbox_state mailbox_frame(const uint32_t *slot,
                                                uint32_t before, uint32_t after)
