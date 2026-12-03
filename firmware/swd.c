@@ -1,6 +1,13 @@
 #include "swd.h"
 #include "swd_request.h"
 
+static bool input_data(const struct swd_wire *w, uint32_t *word, uint32_t *parity)
+{
+    if (w->read_data)
+        return w->read_data(w->context, word, parity);
+    return w->read(w->context, 32, word) && w->read(w->context, 1, parity);
+}
+
 uint8_t swd_transfer(const struct swd_wire *w, struct swd_config cfg,
                      uint8_t op, uint32_t *value)
 {
@@ -16,8 +23,7 @@ uint8_t swd_transfer(const struct swd_wire *w, struct swd_config cfg,
         return SWD_NO_ACK;
     }
     bool phase = ack == SWD_OK || cfg.data_phase;
-    if (phase && input &&
-        (!w->read(w->context, 32, &word) || !w->read(w->context, 1, &parity)))
+    if (phase && input && !input_data(w, &word, &parity))
         goto timeout;
     if (!w->release(w->context, cfg.turnaround))
         goto timeout;

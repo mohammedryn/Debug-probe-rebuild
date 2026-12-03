@@ -10,7 +10,7 @@ static void recover(void *p) { (void)p; assert(0); }
 int main(void)
 {
     struct trace t = {.rx = {SWD_OK, 0x12345678, 1}};
-    struct swd_wire wire = {&t, tx, rx, release, recover};
+    struct swd_wire wire = {.context = &t, .write = tx, .read = rx, .release = release, .recover = recover};
     uint32_t value = 0;
     assert(swd_transfer(&wire, (struct swd_config){1, 0, false}, 2, &value) == SWD_OK);
     assert(value == 0x12345678 && t.written == 8 && t.released == 2);

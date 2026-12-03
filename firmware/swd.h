@@ -12,6 +12,7 @@ struct swd_wire {
     bool (*read)(void *, unsigned bits, uint32_t *value);
     bool (*release)(void *, unsigned clocks);
     void (*recover)(void *);
+    bool (*read_data)(void *, uint32_t *word, uint32_t *parity);
 };
 
 struct swd_config {
