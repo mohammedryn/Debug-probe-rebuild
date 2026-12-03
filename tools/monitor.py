@@ -12,6 +12,24 @@ def decode_triage(reply):
     return {"result": RESULTS[result], "mailbox": mailbox, "crash": crash, "elapsed_us": elapsed}
 
 
+def decode_snapshot(reply):
+    if len(reply) < 2 or reply[0] not in (0x80, 0x84):
+        raise OSError(f"Invalid snapshot reply: {reply.hex()}")
+    if len(reply) == 2 and reply[1]:
+        return {"mailbox_status": reply[1]}
+    if len(reply) != 38 or reply[1]:
+        raise OSError(f"Incomplete snapshot reply: {reply.hex()}")
+    fields = ("sequence", "milestone", "frequency", "heartbeat", "sample_tick", "boot_tick")
+    return dict(zip(fields, struct.unpack_from("<IIIQQQ", reply, 2)))
+
+
+def terminal_snapshot(probe, ap):
+    try:
+        return decode_snapshot(probe.call((0x84,)))
+    except OSError:
+        return decode_snapshot(probe.call((0x80, ap)))
+
+
 def append_event(out, event):
     out.write(json.dumps(event) + "\n")
     out.flush()
@@ -29,6 +47,12 @@ def watch(probe, ap, timeout, out, context, expected="healthy"):
     while monotonic() < deadline:
         event = decode_triage(probe.call((0x82,)))
         result = event["result"]
+        terminal = result in {"exception", "stalled", "marker_missing"} or result == expected == "healthy"
+        if terminal:
+            try:
+                event["snapshot"] = terminal_snapshot(probe, ap)
+            except OSError as error:
+                event["snapshot_error"] = str(error)
         if result == "exception":
             try:
                 event["capture"] = capture_crash(probe, ap)
@@ -37,7 +61,7 @@ def watch(probe, ap, timeout, out, context, expected="healthy"):
         if result not in events:
             append_event(out, {**context, **event})
             events.add(result)
-        if result in {"exception", "stalled", "marker_missing"} or result == expected == "healthy":
+        if terminal:
             return event
         sleep(0.15)
     return {**event, "deadline_expired": True}
