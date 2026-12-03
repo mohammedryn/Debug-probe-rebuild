@@ -22,6 +22,10 @@ add_executable(argus
     firmware/usb_descriptor.c
     firmware/usb_pipe.c
     firmware/dap.c
+    firmware/dap_atomic.c
+    firmware/dap_shape.c
+    firmware/dap_shape_transfer.c
+    firmware/dap_shape_sequence.c
     firmware/dap_access.c
     firmware/dap_transfer.c
     firmware/dap_shift.c

@@ -1,5 +1,6 @@
 #include "probe_pipe.h"
 #include "wire.h"
+#include "dap_shape.h"
 #include "memap.h"
 #include "pico/time.h"
 
@@ -12,11 +13,29 @@ static bool aborted(void)
            (worker_id && worker_id == atomic_load(&probe_cancelled));
 }
 
+static void send_atomic(struct dap *dap, const struct probe_packet *request, bool execute)
+{
+    if (request->epoch != atomic_load(&probe_epoch))
+        return;
+    struct probe_packet reply = {.epoch = request->epoch, .id = request->id, .length = 2,
+                                 .data = {0x7f, 0}};
+    worker_id = request->id;
+    atomic_store(&probe_active, worker_id);
+    if (execute)
+        reply.length = dap_atomic(dap, request->data, request->length, reply.data);
+    atomic_store(&probe_active, 0);
+    worker_id = 0;
+    if (request->epoch == atomic_load(&probe_epoch))
+        queue_add_blocking(&probe_replies, &reply);
+}
+
 void probe_worker(void)
 {
     struct dap dap;
     wire_init(&dap);
     dap.aborted = aborted;
+    struct probe_packet pending[DAP_PACKET_COUNT];
+    unsigned queued = 0;
     for (;;) {
         struct probe_packet request;
         if (probe_monitor_running()) {
@@ -34,9 +53,26 @@ void probe_worker(void)
             dap.connected = false;
             worker_epoch = current;
             probe_monitor_stop();
+            queued = 0;
         }
         if (!request.length || request.epoch != current)
             continue;
+
+        bool batch_packet = request.data[0] == 0x7e || request.data[0] == 0x7f;
+        if (batch_packet || queued)
+            probe_monitor_stop();
+        if (request.data[0] == 0x7e && queued < DAP_PACKET_COUNT) {
+            pending[queued++] = request;
+            continue;
+        }
+        bool overflow = request.data[0] == 0x7e;
+        for (unsigned i = 0; i < queued; ++i)
+            send_atomic(&dap, &pending[i], !overflow);
+        queued = 0;
+        if (batch_packet) {
+            send_atomic(&dap, &request, !overflow);
+            continue;
+        }
 
         struct probe_packet reply = {.epoch = current, .id = request.id};
         worker_id = request.id;
