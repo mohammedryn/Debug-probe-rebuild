@@ -66,8 +66,17 @@ static bool completed(uint8_t port, uint8_t ep, xfer_result_t result, uint32_t l
 }
 
 static void init(void) {}
+
+static bool control(uint8_t port, uint8_t stage, const tusb_control_request_t *request)
+{
+    (void)port;
+    (void)stage;
+    (void)request;
+    return false;
+}
 static const usbd_class_driver_t driver = {
-    .name = "ARGUS DAP", .init = init, .reset = reset, .open = open, .xfer_cb = completed
+    .name = "ARGUS DAP", .init = init, .reset = reset, .open = open,
+    .control_xfer_cb = control, .xfer_cb = completed
 };
 
 const usbd_class_driver_t *usbd_app_driver_get_cb(uint8_t *count)
