@@ -2,10 +2,10 @@
 
 bool dap_variable_shape(const uint8_t *q, size_t n, struct dap_shape *s)
 {
-    if (q[0] == 5 || q[0] == 6)
-        return dap_transfer_shape(q, n, s);
     if (n < 2)
         return false;
+    if (q[0] == 5 || q[0] == 6)
+        return dap_transfer_shape(q, n, s);
     size_t in = 2, out = 2;
     if (q[0] == 0x12) {
         in += q[1] ? (q[1] + 7u) / 8 : 32;
