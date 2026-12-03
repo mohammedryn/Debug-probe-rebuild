@@ -4,7 +4,10 @@
 #include "pico/time.h"
 
 static struct triage monitor;
-static uint64_t start;
+static uint64_t start, next_sample;
+static uint8_t monitor_ap;
+static bool running;
+static uint8_t last_status[12];
 
 void probe_monitor_reset(void)
 {
@@ -30,4 +33,42 @@ size_t probe_monitor(struct dap *dap, uint8_t ap, uint8_t *r)
     dap_put32(r + 4, elapsed);
     dap_put32(r + 8, elapsed >> 32);
     return 12;
+}
+
+void probe_monitor_begin(uint8_t ap)
+{
+    probe_monitor_reset();
+    monitor_ap = ap;
+    next_sample = start;
+    for (size_t i = 1; i < sizeof last_status; ++i)
+        last_status[i] = 0;
+    last_status[2] = MAILBOX_UNAVAILABLE;
+    last_status[3] = CRASH_UNAVAILABLE;
+    running = true;
+}
+
+bool probe_monitor_running(void)
+{
+    return running;
+}
+
+void probe_monitor_stop(void)
+{
+    running = false;
+}
+
+void probe_monitor_tick(struct dap *dap)
+{
+    uint64_t now = time_us_64();
+    if (!running || now < next_sample)
+        return;
+    next_sample = now + 350000;
+    probe_monitor(dap, monitor_ap, last_status);
+}
+
+size_t probe_monitor_status(uint8_t *reply)
+{
+    for (size_t i = 1; i < sizeof last_status; ++i)
+        reply[i] = last_status[i];
+    return sizeof last_status;
 }
