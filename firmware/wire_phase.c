@@ -46,3 +46,16 @@ static bool release(void *unused, unsigned bits)
     return (!bits || (shift(false, false, bits > 32 ? 32 : bits, &zero) &&
                       (bits <= 32 || shift(false, false, bits - 32, &zero))));
 }
+
+static void recover(void *unused)
+{
+    (void)unused;
+    wire_enable(false);
+    wire_enable(true);
+}
+
+struct swd_wire wire_phases(unsigned offset)
+{
+    program_offset = offset;
+    return (struct swd_wire){.write = write, .read = read, .release = release, .recover = recover};
+}
