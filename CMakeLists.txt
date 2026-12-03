@@ -1,0 +1,23 @@
+cmake_minimum_required(VERSION 3.16)
+set(PICO_BOARD pico_w CACHE STRING "ARGUS probe board")
+if(NOT DEFINED PICO_SDK_PATH)
+    set(PICO_SDK_PATH "$ENV{PICO_SDK_PATH}")
+endif()
+include("${PICO_SDK_PATH}/external/pico_sdk_import.cmake")
+project(argus LANGUAGES C CXX ASM)
+pico_sdk_init()
+
+add_executable(argus
+    firmware/main.c
+    firmware/dap.c
+    firmware/dap_access.c
+    firmware/dap_transfer.c
+    firmware/swd.c
+)
+target_compile_features(argus PRIVATE c_std_11)
+target_include_directories(argus PRIVATE firmware)
+target_link_libraries(argus PRIVATE pico_stdlib)
+set_target_properties(argus PROPERTIES LINKER_LANGUAGE C)
+pico_enable_stdio_usb(argus 0)
+pico_enable_stdio_uart(argus 0)
+pico_add_extra_outputs(argus)
