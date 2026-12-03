@@ -9,6 +9,10 @@ pico_sdk_init()
 
 add_executable(argus
     firmware/main.c
+    firmware/probe_pipe.c
+    firmware/probe_worker.c
+    firmware/usb_descriptor.c
+    firmware/usb_pipe.c
     firmware/dap.c
     firmware/dap_access.c
     firmware/dap_transfer.c
