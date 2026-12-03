@@ -37,6 +37,8 @@ add_executable(argus
     firmware/wire_phase.c
     firmware/wire_pins.c
 )
+get_target_property(argus_sources argus SOURCES)
+set_source_files_properties(${argus_sources} PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
 target_compile_features(argus PRIVATE c_std_11)
 target_compile_definitions(argus PRIVATE ARGUS_ENABLE_POWER_GATE=$<BOOL:${ARGUS_ENABLE_POWER_GATE}>)
 target_include_directories(argus PRIVATE firmware)
