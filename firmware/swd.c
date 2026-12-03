@@ -1,0 +1,34 @@
+#include "swd.h"
+#include "swd_request.h"
+
+uint8_t swd_transfer(const struct swd_wire *w, struct swd_config cfg,
+                     uint8_t op, uint32_t *value)
+{
+    uint32_t ack, word, parity;
+    bool input = (op & 2) != 0;
+    if (!w->write(w->context, 8, swd_request_byte(op)) ||
+        !w->release(w->context, cfg.turnaround) ||
+        !w->read(w->context, 3, &ack))
+        goto timeout;
+    bool phase = ack == SWD_OK;
+    if (phase && input &&
+        (!w->read(w->context, 32, &word) || !w->read(w->context, 1, &parity)))
+        goto timeout;
+    if (!w->release(w->context, cfg.turnaround))
+        goto timeout;
+    if (phase && !input) {
+        word = *value;
+        if (!w->write(w->context, 32, word) ||
+            !w->write(w->context, 1, __builtin_parity(word)))
+            goto timeout;
+    }
+    if (ack == SWD_OK && input) {
+        if (parity != (uint32_t)__builtin_parity(word))
+            return SWD_ERROR;
+        *value = word;
+    }
+    return ack;
+timeout:
+    w->recover(w->context);
+    return SWD_ERROR;
+}
