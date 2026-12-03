@@ -1,14 +1,18 @@
 #include "dap.h"
 size_t dap_transfer(struct dap *d, const uint8_t *q, size_t n, uint8_t *r, bool block)
 {
-    size_t in = 3, out = 3;
+    size_t in = block ? 5 : 3, out = block ? 4 : 3;
     unsigned done = 0;
     uint8_t status = SWD_ERROR;
-    if (d->connected && n >= in && q[1] == 0 && !block) {
-        for (; done < q[2]; ++done) {
-            if (in >= n)
+    if (d->connected && n >= in && q[1] == 0) {
+        unsigned requested = block ? q[2] | (unsigned)q[3] << 8 : q[2];
+        status = SWD_OK;
+        for (; done < requested; ++done) {
+            if (!block && in >= n) {
+                status = SWD_ERROR;
                 break;
-            uint8_t op = q[in++];
+            }
+            uint8_t op = block ? q[4] : q[in++];
             bool read = (op & 2) != 0;
             if ((op & 0xf0) || (read ? DAP_PACKET_SIZE - out < 4 : n - in < 4)) {
                 status = SWD_ERROR;
@@ -27,6 +31,8 @@ size_t dap_transfer(struct dap *d, const uint8_t *q, size_t n, uint8_t *r, bool 
         }
     }
     r[1] = done;
-    r[2] = status;
+    if (block)
+        r[2] = done >> 8;
+    r[block ? 3 : 2] = status;
     return out;
 }
