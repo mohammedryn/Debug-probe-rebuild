@@ -29,7 +29,9 @@ def main():
     parser.add_argument("--timeout", type=float, default=12)
     parser.add_argument("--expect", choices=("healthy", "stalled", "exception", "marker_missing"), default="healthy")
     parser.add_argument("--log", type=Path, default=Path("build/argus-events.jsonl"))
-    parser.add_argument("--power-hook", type=Path, help="explicit executable that cycles only the Pi 5")
+    power = parser.add_mutually_exclusive_group()
+    power.add_argument("--power-hook", type=Path, help="explicit executable that cycles only the Pi 5")
+    power.add_argument("--pico-power-gate", action="store_true", help="use an explicitly enabled and wired GP6 gate")
     parser.add_argument("--recover", action="store_true")
     args = parser.parse_args()
     if not 1 <= args.scan <= 256 or not 1000 <= args.speed <= 0xffffffff:
@@ -38,8 +40,8 @@ def main():
         parser.error("AP index must be 0–255")
     if not 1 <= args.cycles <= 10000 or not 0 < args.timeout <= 600:
         parser.error("cycles must be 1–10000 and timeout must be in (0, 600]")
-    if (args.cycles > 1 or args.recover) and (args.ap is None or not args.power_hook):
-        parser.error("multiple boots or recovery require --ap and --power-hook")
+    if (args.cycles > 1 or args.recover) and (args.ap is None or not (args.power_hook or args.pico_power_gate)):
+        parser.error("multiple boots or recovery require --ap and an explicit power backend")
     if args.power_hook:
         args.power_hook = args.power_hook.resolve()
     probe = DapUsb()

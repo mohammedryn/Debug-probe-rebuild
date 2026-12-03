@@ -22,17 +22,17 @@ class DapUsb:
     def close(self):
         self.util.dispose_resources(self.dev)
 
-    def call(self, packet):
-        written = self.dev.write(0x01, bytes(packet), timeout=1500)
+    def call(self, packet, timeout=1500):
+        written = self.dev.write(0x01, bytes(packet), timeout=timeout)
         if written != len(packet):
             raise OSError("Short USB command write")
-        reply = bytes(self.dev.read(0x81, 64, timeout=1500))
+        reply = bytes(self.dev.read(0x81, 64, timeout=timeout))
         if not reply or reply[0] != packet[0]:
             raise OSError(f"Mismatched reply for command 0x{packet[0]:02x}")
         return reply
 
-    def expect(self, packet, status=0):
-        reply = self.call(packet)
+    def expect(self, packet, status=0, timeout=1500):
+        reply = self.call(packet, timeout)
         if len(reply) < 2 or reply[1] != status:
             raise OSError(f"Command 0x{packet[0]:02x} failed: {reply.hex()}")
 

@@ -1,5 +1,6 @@
 """Run repeated boot observations while preserving each raw result."""
 from statistics import median
+import struct
 from subprocess import run
 from time import monotonic, sleep
 
@@ -29,10 +30,13 @@ def observe(probe, args, out, context, expected):
 def campaign(probe, args, out):
     results = []
     def cycle():
-        run([args.power_hook], check=True, timeout=45)
+        if args.pico_power_gate:
+            probe.expect(b"\x85" + struct.pack("<H", 2000), timeout=4000)
+        else:
+            run([args.power_hook], check=True, timeout=45)
     for index in range(args.cycles):
         context = {"cycle": index + 1, "expected": args.expect}
-        if args.power_hook and args.cycles > 1:
+        if args.cycles > 1:
             cycle()
         result = observe(probe, args, out, context, args.expect)
         results.append(result)
