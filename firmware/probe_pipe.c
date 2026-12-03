@@ -3,6 +3,7 @@
 queue_t probe_requests;
 queue_t probe_replies;
 _Atomic uint32_t probe_epoch = 1;
+_Atomic uint32_t probe_ready_epoch;
 _Atomic uint32_t probe_active;
 _Atomic uint32_t probe_cancelled;
 

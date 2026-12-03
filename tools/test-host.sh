@@ -24,6 +24,7 @@ for path in tests/test_*.c; do
         test_triage) impl="firmware/triage.c" ;;
         test_crash) impl="firmware/crash.c" ;;
         test_pio_command) impl="" ;;
+        test_usb_credit) impl="" ;;
         *) echo "Missing source mapping for $test_name" >&2; exit 1 ;;
     esac
     # The implementation list is intentionally split into compiler arguments.

@@ -55,6 +55,7 @@ void probe_worker(void)
             worker_epoch = current;
             probe_monitor_stop();
             queued = 0;
+            atomic_store(&probe_ready_epoch, worker_epoch);
         }
         if (!request.length || request.epoch != current)
             continue;

@@ -101,6 +101,6 @@ void usb_poll(void)
         buffered = false;
     }
 arm_out:
-    if (opened && tud_ready() && !out_busy && outstanding < PROBE_SLOTS)
+    if (opened && tud_ready() && !out_busy && usb_can_arm(epoch, atomic_load(&probe_ready_epoch), queue_get_level(&probe_requests), outstanding))
         out_busy = usbd_edpt_xfer(0, ARGUS_EP_OUT, ingress, sizeof(ingress));
 }
