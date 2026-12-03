@@ -44,3 +44,17 @@ void wire_enable(bool enabled)
     wire_clock(requested_hz);
     pio_sm_set_enabled(pio0, 0, true);
 }
+
+void wire_init(struct dap *dap)
+{
+    pio_sm_claim(pio0, 0);
+    offset = pio_add_program(pio0, &argus_wire_program);
+    gpio_init(ARGUS_NRESET);
+    gpio_put(ARGUS_NRESET, false);
+    gpio_pull_up(ARGUS_NRESET);
+    wire_enable(false);
+    *dap = (struct dap){
+        .wire = wire_phases(offset), .clock = wire_clock, .enable = wire_enable,
+        .pins = wire_pins, .delay = wire_delay
+    };
+}

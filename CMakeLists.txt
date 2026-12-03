@@ -15,11 +15,15 @@ add_executable(argus
     firmware/dap_shift.c
     firmware/dap_sequence.c
     firmware/swd.c
+    firmware/wire.c
+    firmware/wire_phase.c
+    firmware/wire_pins.c
 )
 target_compile_features(argus PRIVATE c_std_11)
 target_include_directories(argus PRIVATE firmware)
-target_link_libraries(argus PRIVATE pico_stdlib)
+target_link_libraries(argus PRIVATE pico_stdlib hardware_pio pico_multicore tinyusb_device)
 set_target_properties(argus PROPERTIES LINKER_LANGUAGE C)
 pico_enable_stdio_usb(argus 0)
 pico_enable_stdio_uart(argus 0)
+pico_generate_pio_header(argus ${CMAKE_CURRENT_LIST_DIR}/firmware/wire.pio)
 pico_add_extra_outputs(argus)
