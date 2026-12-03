@@ -30,8 +30,7 @@ void probe_worker(void)
         struct probe_packet reply = {.epoch = current, .id = request.id};
         worker_id = request.id;
         atomic_store(&probe_active, worker_id);
-        if (!aborted())
-            reply.length = dap_execute(&dap, request.data, request.length, reply.data);
+        reply.length = dap_execute(&dap, request.data, request.length, reply.data);
         atomic_store(&probe_active, 0);
         if (reply.length && current == atomic_load(&probe_epoch))
             queue_add_blocking(&probe_replies, &reply);
