@@ -1,7 +1,7 @@
 #include "swd.h"
 #include <assert.h>
 static bool write(void *p, unsigned bits, uint32_t value) { (void)p; (void)value; return bits == 8; }
-static bool read(void *p, unsigned bits, uint32_t *word) { (void)p; *word = SWD_OK; return bits == 3; }
+static bool read(void *p, unsigned bits, uint32_t *word) { (void)p; *word = SWD_OK << 1; return bits == 4; }
 static bool release(void *p, unsigned bits) { (void)p; return bits == 1; }
 static void recover(void *p) { (void)p; assert(0); }
 static bool data(void *p, uint32_t *word, uint32_t *parity)

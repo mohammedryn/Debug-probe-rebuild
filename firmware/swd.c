@@ -14,9 +14,10 @@ uint8_t swd_transfer(const struct swd_wire *w, struct swd_config cfg,
     uint32_t ack, word, parity;
     bool input = (op & 2) != 0;
     if (!w->write(w->context, 8, swd_request_byte(op)) ||
-        !w->release(w->context, cfg.turnaround) ||
-        !w->read(w->context, 3, &ack))
+        !w->read(w->context, cfg.turnaround + 3, &ack))
         goto timeout;
+    // The read releases SWDIO before sampling. The low bits are turnaround.
+    ack >>= cfg.turnaround;
     if (ack != SWD_OK && ack != SWD_WAIT && ack != SWD_FAULT) {
         if (!w->release(w->context, 33 + cfg.turnaround))
             goto timeout;
