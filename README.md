@@ -1,4 +1,4 @@
-# ARGUS
+# ARGUS Probe — RP2040 CMSIS-DAP v2 SWD Probe
 
 ARGUS is an independently developed debug probe for the Raspberry Pi Pico W. It implements CMSIS-DAP v2 over USB and uses the RP2040's programmable I/O (PIO) to drive Serial Wire Debug (SWD). The hardware test target is a Raspberry Pi 5 running a custom bare-metal AArch64 kernel.
 
